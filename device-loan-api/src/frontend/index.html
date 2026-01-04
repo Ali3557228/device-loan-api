@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🏫 Campus Device Loan System</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💻</text></svg>">
+</head>
+<body>
+    <!-- Floating Help Button -->
+    <button class="fab" onclick="showHelp()" data-tooltip="Need help?">
+        <i class="fas fa-question"></i>
+    </button>
+
+    <nav class="navbar glass">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-laptop-code"></i>
+                <div>
+                    <div style="font-size: 1.2rem; color: rgba(255,255,255,0.9);">Teesside University</div>
+                    <span style="font-size: 1.5rem;">Campus Device Loan</span>
+                </div>
+            </div>
+            <div class="auth-buttons" id="authButtons">
+                <button id="loginBtn" class="btn btn-outline" data-tooltip="Student Access">
+                    <i class="fas fa-user-graduate"></i> Student Portal
+                </button>
+                <button id="staffLoginBtn" class="btn btn-outline" data-tooltip="Staff Access">
+                    <i class="fas fa-user-shield"></i> Staff Portal
+                </button>
+            </div>
+            <div class="user-info" id="userInfo" style="display: none;">
+                <div class="user-badge">
+                    <i class="fas fa-user-circle"></i>
+                    <div>
+                        <div id="userRole" style="font-size: 0.9rem; color: rgba(255,255,255,0.8);"></div>
+                        <div id="userEmail" style="font-weight: 600;"></div>
+                    </div>
+                </div>
+                <button id="logoutBtn" class="btn btn-outline">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- Welcome Section -->
+        <div class="welcome-section" id="welcomeSection">
+            <div class="welcome-content">
+                <h1 style="text-align: center; margin-bottom: 1rem;">
+                    <i class="fas fa-graduation-cap"></i> Welcome to Campus Device Loan
+                </h1>
+                <p style="text-align: center; font-size: 1.2rem; color: #4a5568; max-width: 800px; margin: 0 auto 3rem;">
+                    Borrow laptops, tablets, cameras, and more for your academic success. 
+                    Simple, secure, and available 24/7 for all students and staff.
+                </p>
+            </div>
+        </div>
+
+        <div class="role-selector" id="roleSelector">
+            <h2>Select Your Access Portal</h2>
+            <p style="color: #718096; margin-bottom: 3rem; text-align: center; max-width: 600px; margin-left: auto; margin-right: auto;">
+                Choose your role to access the appropriate features and services
+            </p>
+            <div class="role-cards">
+                <div class="role-card glass" data-role="student">
+                    <div class="role-icon">
+                        <i class="fas fa-user-graduate"></i>
+                    </div>
+                    <h3>Student Portal</h3>
+                    <p>Browse available devices, make reservations, and manage your current loans. Perfect for academic needs.</p>
+                    <div class="role-features">
+                        <div><i class="fas fa-check-circle" style="color: #43e97b;"></i> Browse device catalog</div>
+                        <div><i class="fas fa-check-circle" style="color: #43e97b;"></i> Reserve devices online</div>
+                        <div><i class="fas fa-check-circle" style="color: #43e97b;"></i> Track loan history</div>
+                    </div>
+                    <button class="btn btn-primary select-role" style="margin-top: 2rem;">
+                        <i class="fas fa-arrow-right"></i> Enter Student Portal
+                    </button>
+                </div>
+
+                <div class="role-card glass" data-role="staff">
+                    <div class="role-icon">
+                        <i class="fas fa-user-tie"></i>
+                    </div>
+                    <h3>Staff Portal</h3>
+                    <p>Manage device inventory, process loans and returns, and oversee system operations.</p>
+                    <div class="role-features">
+                        <div><i class="fas fa-check-circle" style="color: #f5576c;"></i> Device management</div>
+                        <div><i class="fas fa-check-circle" style="color: #f5576c;"></i> Loan processing</div>
+                        <div><i class="fas fa-check-circle" style="color: #f5576c;"></i> Analytics & reports</div>
+                    </div>
+                    <button class="btn btn-secondary select-role" style="margin-top: 2rem;">
+                        <i class="fas fa-arrow-right"></i> Enter Staff Portal
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="content" id="content" style="display: none;">
+            <!-- Student View -->
+            <div class="view glass" id="studentView" style="display: none; padding: 2.5rem; border-radius: 24px;">
+                <div class="view-header">
+                    <h1><i class="fas fa-user-graduate"></i> Student Dashboard</h1>
+                    <p style="color: #718096; margin-bottom: 2rem;">Browse and reserve devices for your academic needs</p>
+                </div>
+                
+                <div class="filter-bar glass">
+                    <div style="flex: 1;">
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <i class="fas fa-search" style="color: #667eea;"></i>
+                            <input type="text" id="searchBox" placeholder="Search devices by name, model, or manufacturer..." class="search-input">
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 1rem; align-items: center;">
+                        <i class="fas fa-filter" style="color: #667eea;"></i>
+                        <select id="typeFilter" class="filter-select">
+                            <option value="">All Device Types</option>
+                            <option value="laptop">💻 Laptops</option>
+                            <option value="tablet">�� Tablets</option>
+                            <option value="phone">📞 Phones</option>
+                            <option value="camera">📷 Cameras</option>
+                            <option value="vr_headset">🥽 VR Headsets</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div class="stats-bar" style="display: flex; gap: 2rem; margin: 2rem 0; flex-wrap: wrap;">
+                    <div class="stat-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 1.5rem; border-radius: 16px; flex: 1; min-width: 200px;">
+                        <div style="font-size: 0.9rem; opacity: 0.9;">Total Devices</div>
+                        <div style="font-size: 2.5rem; font-weight: 700;" id="totalDevices">0</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); color: white; padding: 1.5rem; border-radius: 16px; flex: 1; min-width: 200px;">
+                        <div style="font-size: 0.9rem; opacity: 0.9;">Available Now</div>
+                        <div style="font-size: 2.5rem; font-weight: 700;" id="availableDevices">0</div>
+                    </div>
+                    <div class="stat-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; padding: 1.5rem; border-radius: 16px; flex: 1; min-width: 200px;">
+                        <div style="font-size: 0.9rem; opacity: 0.9;">My Active Loans</div>
+                        <div style="font-size: 2.5rem; font-weight: 700;" id="myActiveLoans">0</div>
+                    </div>
+                </div>
+                
+                <div class="devices-grid" id="devicesGrid">
+                    <!-- Devices will be loaded here -->
+                </div>
+
+                <div class="my-loans" id="myLoansSection" style="display: none;">
+                    <h2><i class="fas fa-history"></i> My Active Loans</h2>
+                    <div class="loans-list" id="loansList">
+                        <!-- Active loans will be loaded here -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Staff View -->
+            <div class="view glass" id="staffView" style="display: none; padding: 2.5rem; border-radius: 24px;">
+                <div class="view-header">
+                    <h1><i class="fas fa-user-tie"></i> Staff Management Dashboard</h1>
+                    <p style="color: #718096; margin-bottom: 2rem;">Manage devices, process loans, and oversee operations</p>
+                </div>
+                
+                <div class="staff-actions">
+                    <div class="action-card glass">
+                        <h3><i class="fas fa-plus-circle"></i> Add New Device</h3>
+                        <form id="addDeviceForm" class="device-form">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                                <input type="text" placeholder="Device Name *" required class="form-input">
+                                <select class="form-input" required>
+                                    <option value="">Device Type *</option>
+                                    <option value="laptop">Laptop</option>
+                                    <option value="tablet">Tablet</option>
+                                    <option value="phone">Phone</option>
+                                    <option value="camera">Camera</option>
+                                    <option value="vr_headset">VR Headset</option>
+                                </select>
+                            </div>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                                <input type="text" placeholder="Manufacturer *" required class="form-input">
+                                <input type="text" placeholder="Model *" required class="form-input">
+                            </div>
+                            <input type="text" placeholder="Serial Number *" required class="form-input" style="margin-bottom: 1.5rem;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                                <input type="number" placeholder="Quantity *" required class="form-input" min="1">
+                                <input type="text" placeholder="Location *" required class="form-input">
+                            </div>
+                            <button type="submit" class="btn btn-secondary" style="width: 100%;">
+                                <i class="fas fa-save"></i> Add Device to Inventory
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="action-card glass">
+                        <h3><i class="fas fa-exchange-alt"></i> Active Loans Management</h3>
+                        <div id="activeLoansStaff">
+                            <!-- Staff view of active loans will be loaded here -->
+                            <div style="text-align: center; padding: 2rem; color: #718096;">
+                                <i class="fas fa-sync-alt fa-spin" style="font-size: 2rem; margin-bottom: 1rem;"></i>
+                                <div>Loading active loans...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Device Detail Modal -->
+    <div class="modal" id="deviceModal" style="display: none;">
+        <div class="modal-content glass">
+            <span class="close-modal">&times;</span>
+            <h2 id="modalDeviceName"></h2>
+            <div class="device-details-modal">
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin: 2rem 0;">
+                    <div>
+                        <p><strong><i class="fas fa-tag"></i> Type:</strong> <span id="modalDeviceType"></span></p>
+                        <p><strong><i class="fas fa-industry"></i> Manufacturer:</strong> <span id="modalDeviceManufacturer"></span></p>
+                        <p><strong><i class="fas fa-microchip"></i> Model:</strong> <span id="modalDeviceModel"></span></p>
+                    </div>
+                    <div>
+                        <p><strong><i class="fas fa-info-circle"></i> Status:</strong> <span id="modalDeviceStatus" class="status-badge"></span></p>
+                        <p><strong><i class="fas fa-check-circle"></i> Available:</strong> <span id="modalDeviceAvailable"></span> units</p>
+                        <p><strong><i class="fas fa-map-marker-alt"></i> Location:</strong> <span id="modalDeviceLocation"></span></p>
+                    </div>
+                </div>
+                <div class="specifications" style="background: #f8f9fa; padding: 1.5rem; border-radius: 12px; margin: 1.5rem 0;">
+                    <h4 style="margin-bottom: 1rem; color: #2d3748;"><i class="fas fa-cogs"></i> Specifications</h4>
+                    <div id="modalDeviceSpecs" style="color: #4a5568;"></div>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button id="reserveBtn" class="btn btn-primary" style="flex: 1;">
+                    <i class="fas fa-calendar-check"></i> Reserve This Device
+                </button>
+                <button id="notifyBtn" class="btn btn-secondary" style="flex: 1;">
+                    <i class="fas fa-bell"></i> Notify When Available
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal" style="display: none;">
+        <div class="modal-content glass">
+            <span class="close-modal">&times;</span>
+            <h2><i class="fas fa-sign-in-alt"></i> Portal Login</h2>
+            <form id="loginForm">
+                <div style="margin-bottom: 1.5rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; color: #4a5568; font-weight: 600;">Email Address</label>
+                    <input type="email" placeholder="student@tees.ac.uk" required class="form-input" id="loginEmail">
+                </div>
+                <div style="margin-bottom: 2rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; color: #4a5568; font-weight: 600;">Password</label>
+                    <input type="password" placeholder="Enter your password" required class="form-input" id="loginPassword">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">
+                    <i class="fas fa-sign-in-alt"></i> Login to Portal
+                </button>
+            </form>
+            <div class="demo-note glass">
+                <i class="fas fa-info-circle"></i>
+                <div>
+                    <strong>Demo Mode:</strong> For assessment demonstration purposes. 
+                    Any email/password combination will work. In production, this would integrate with Auth0.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+        // Additional helper functions
+        function showHelp() {
+            alert("Need help?\n\nStudent: Browse devices and make reservations\nStaff: Manage inventory and process loans\n\nFor assessment demonstration only.");
+        }
+        
+        // Add some interactive effects
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add hover effects to all cards
+            const cards = document.querySelectorAll('.role-card, .device-card, .action-card');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', () => {
+                    card.style.transform = 'translateY(-10px)';
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'translateY(0)';
+                });
+            });
+            
+            // Update stats
+            function updateStats() {
+                const total = devices ? devices.length : 0;
+                const available = devices ? devices.filter(d => d.status === 'available').length : 0;
+                const myLoansCount = myLoans ? myLoans.length : 0;
+                
+                document.getElementById('totalDevices').textContent = total;
+                document.getElementById('availableDevices').textContent = available;
+                document.getElementById('myActiveLoans').textContent = myLoansCount;
+            }
+            
+            // Update stats when devices are loaded
+            if (typeof devices !== 'undefined') {
+                updateStats();
+            }
+        });
+    </script>
+</body>
+</html>

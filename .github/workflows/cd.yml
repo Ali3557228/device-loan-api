@@ -1,0 +1,63 @@
+name: CD (dev on main, test on tags)
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  NODE_VERSION: "20"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ startsWith(github.ref, 'refs/tags/') && 'test' || 'dev' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Azure login (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Fetch Cosmos key (for seeding demo data)
+        run: |
+          COSMOS_KEY=$(az cosmosdb keys list --resource-group ${{ vars.RESOURCE_GROUP }} --name ${{ vars.COSMOS_ACCOUNT }} --query primaryMasterKey -o tsv)
+          echo "COSMOS_KEY=$COSMOS_KEY" >> $GITHUB_ENV
+
+      - name: Build + deploy catalogue
+        working-directory: services/catalogue-api
+        run: |
+          npm ci
+          npm run build
+          npm i -g azure-functions-core-tools@4 --unsafe-perm true
+          func azure functionapp publish ${{ vars.CATALOGUE_FUNCAPP_NAME }}
+
+      - name: Build + deploy notifications
+        working-directory: services/notifications-api
+        run: |
+          npm ci
+          npm run build
+          npm i -g azure-functions-core-tools@4 --unsafe-perm true
+          func azure functionapp publish ${{ vars.NOTIFICATIONS_FUNCAPP_NAME }}
+
+      - name: Build SPA
+        working-directory: apps/shop-spa
+        run: |
+          npm ci
+          npm run build
+
+      - name: Upload SPA to Storage $web
+        working-directory: apps/shop-spa
+        run: |
+          az storage blob upload-batch             --account-name ${{ vars.WEB_STORAGE_ACCOUNT }}             --source ./dist             --destination '$web'             --overwrite
